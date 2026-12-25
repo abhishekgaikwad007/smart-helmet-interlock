@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Helmet Simulator</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2330;--muted:#5d6676;--line:#cdd3dc;--ok:#18835a;--bad:#c43a3a;--warn:#b86e00;--okbg:#e3f4ec;--badbg:#fbe6e6;--warnbg:#fdf0d9;--idle:#eceff3;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1d232d;--ink:#e8ecf2;--muted:#9aa3b2;--line:#363f4d;--ok:#4cc38f;--bad:#ef7a7a;--warn:#f0a73c;--okbg:#17372a;--badbg:#412020;--warnbg:#3f2f14;--idle:#262d38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181f;--card:#1d232d;--ink:#e8ecf2;--muted:#9aa3b2;--line:#363f4d;--ok:#4cc38f;--bad:#ef7a7a;--warn:#f0a73c;--okbg:#17372a;--badbg:#412020;--warnbg:#3f2f14;--idle:#262d38;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.lede{margin:0 0 18px;color:var(--muted);max-width:68ch}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+label.row{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ok)}
+input[type=range]{width:100%;accent-color:var(--ok)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--muted)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.btns{display:grid;gap:8px}
+.sub{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.sys{display:grid;grid-template-columns:1fr 70px 1fr;gap:8px;align-items:center}
+@media(max-width:560px){.sys{grid-template-columns:1fr}}
+.unit{border:1.5px dashed var(--line);border-radius:10px;padding:10px}
+.unit h3{font-size:14px;margin:0 0 8px}
+.chip{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin:5px 0;border-radius:7px;background:var(--idle);font-size:14px}
+.chip b{font-weight:600}
+.chip[data-s=ok]{background:var(--okbg);color:var(--ok)}
+.chip[data-s=bad]{background:var(--badbg);color:var(--bad)}
+.chip[data-s=warn]{background:var(--warnbg);color:var(--warn)}
+.link{height:4px;background:var(--line);border-radius:2px;position:relative;overflow:hidden}
+.link.on::after{content:"";position:absolute;inset:0;width:30%;background:var(--ok);animation:go .9s linear 2}
+@keyframes go{from{left:-30%}to{left:100%}}
+@media(prefers-reduced-motion:reduce){.link.on::after{animation:none;width:100%}}
+.linklbl{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--idle)}
+.step small{grid-column:1;color:var(--muted)}
+.step .tag{grid-row:1;grid-column:2;font-weight:600;font-size:13px}
+.step[data-s=pass]{background:var(--okbg);border-color:var(--ok)}
+.step[data-s=pass] .tag{color:var(--ok)}
+.step[data-s=fail]{background:var(--badbg);border-color:var(--bad)}
+.step[data-s=fail] .tag{color:var(--bad)}
+.step[data-s=active]{background:var(--warnbg);border-color:var(--warn)}
+.step[data-s=active] .tag{color:var(--warn)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--idle);font-weight:600}
+.verdict[data-s=ok]{background:var(--okbg);color:var(--ok)}
+.verdict[data-s=bad]{background:var(--badbg);color:var(--bad)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.phone{border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:130px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.phone .msg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+#log{font:13px/1.55 ui-monospace,Consolas,Menlo,monospace;max-height:230px;overflow:auto;margin:0;padding:0;list-style:none}
+#log li{padding:2px 0;border-bottom:1px dotted var(--line)}
+#log .bad{color:var(--bad)}#log .ok{color:var(--ok)}#log .warn{color:var(--warn)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Smart helmet simulator</h1>
+<p class="lede">Switch the helmet conditions on the left and trigger events to see the ignition interlock and the four-step crash check work. This is a software model of the logic, not a hardware test.</p>
+<div class="grid">
+<div>
+<div class="card">
+<h2>Helmet and rider</h2>
+<label class="row"><input type="checkbox" id="head"> Head inside helmet (sensor 104)</label>
+<label class="row"><input type="checkbox" id="strap"> Chin strap fastened (sensor 106)</label>
+<label class="row"><input type="checkbox" id="linkok" checked> Bluetooth link to bike (118)</label>
+<div class="sub">Riding speed: <b id="spd">40</b> km/h</div>
+<input type="range" id="speed" min="0" max="100" value="40" aria-label="Riding speed">
+<div class="sub">Ride</div>
+<div class="btns"><button class="primary" id="start">Start ride</button><button id="stop">Stop the bike</button></div>
+</div>
+<div class="card">
+<h2>Cause an event</h2>
+<div class="btns">
+<button data-sc="pothole">Pothole bump</button>
+<button data-sc="drop">Helmet dropped on the ground</button>
+<button data-sc="stumble">Stumble, rider keeps going</button>
+<button data-sc="crash">Real crash</button>
+</div>
+<div class="sub">After an impact, the buzzer asks the rider to respond.</div>
+<div class="btns"><button id="resp" disabled>I’m OK (press response button)</button><button id="reset">Reset everything</button></div>
+</div>
+</div>
+<div>
+<div class="card">
+<h2>Live system state</h2>
+<div class="sys">
+<div class="unit"><h3>Helmet unit (100)</h3>
+<div class="chip" id="cHead"><span>Head (104)</span><b>No head</b></div>
+<div class="chip" id="cStrap"><span>Strap (106)</span><b>Open</b></div>
+<div class="chip" id="cBuz"><span>Buzzer (112)</span><b>Off</b></div></div>
+<div><div class="link" id="lnk"></div><div class="linklbl" id="lnkl">Link</div></div>
+<div class="unit"><h3>Bike unit (200)</h3>
+<div class="chip" id="cRelay"><span>Relay (204)</span><b>Open</b></div>
+<div class="chip" id="cIgn"><span>Ignition (206)</span><b>Blocked</b></div></div>
+</div>
+</div>
+<div class="two">
+<div class="card">
+<h2>Crash confirmation</h2>
+<ol class="steps">
+<li class="step" id="s1" data-s="wait"><span>1. Impact above the adaptive limit</span><span class="tag">Waiting</span><small id="d1">Limit rises with speed</small></li>
+<li class="step" id="s2" data-s="wait"><span>2. Fall posture</span><span class="tag">Waiting</span><small id="d2">Rotation 120 °/s or more and tilt 60° or more</small></li>
+<li class="step" id="s3" data-s="wait"><span>3. Stillness</span><span class="tag">Waiting</span><small id="d3">Riding motion has stopped</small></li>
+<li class="step" id="s4" data-s="wait"><span>4. No rider response</span><span class="tag">Waiting</span><small id="d4">Demo window is 10 s (real device: 15 to 30 s)</small></li>
+</ol>
+<div class="verdict" id="verdict" data-s="">No event yet</div>
+</div>
+<div class="card">
+<h2>Emergency contact’s phone</h2>
+<div class="phone" id="phone">No message received.</div>
+<p class="note">Coordinates shown are example values for the demo.</p>
+</div>
+</div>
+<div class="card"><h2>Event log</h2><ul id="log"></ul></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var S={relay:false,riding:false,busy:false,t0:Date.now(),timer:null,waiting:false};
+var SC={
+pothole:{n:"Pothole bump",g:5,rot:30,tilt:10,still:false},
+drop:{n:"Helmet dropped on the ground",g:9,rot:70,tilt:30,still:true},
+stumble:{n:"Stumble, rider keeps going",g:9,rot:200,tilt:70,still:false},
+crash:{n:"Real crash",g:9,rot:300,tilt:85,still:true}};
+function log(m,c){var li=document.createElement("li");var s=Math.floor((Date.now()-S.t0)/1000);li.className=c||"";li.textContent="["+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+"] "+m;var l=$("log");l.insertBefore(li,l.firstChild)}
+function chip(id,txt,st){var e=$(id);e.dataset.s=st||"";e.querySelector("b").textContent=txt}
+function pulse(){var l=$("lnk");l.classList.remove("on");void l.offsetWidth;l.classList.add("on")}
+function wear(){return $("head").checked&&$("strap").checked}
+function render(){
+chip("cHead",$("head").checked?"Detected":"No head",$("head").checked?"ok":"");
+chip("cStrap",$("strap").checked?"Fastened":"Open",$("strap").checked?"ok":"");
+chip("cRelay",S.relay?"Closed":"Open",S.relay?"ok":"bad");
+chip("cIgn",S.riding?"Running":(S.relay?"Enabled, ready":"Blocked"),S.riding?"ok":(S.relay?"warn":"bad"));
+$("lnkl").textContent=$("linkok").checked?"Bluetooth link up":"Link lost";
+$("stop").disabled=!S.riding;$("start").disabled=S.riding;
+Array.prototype.forEach.call(document.querySelectorAll("[data-sc]"),function(b){b.disabled=S.busy});
+$("resp").disabled=!S.waiting}
+function evaluate(why){
+var ok=wear()&&$("linkok").checked;
+if(ok&&!S.relay){S.relay=true;pulse();log("Head and strap both confirmed. Authenticated wear signal sent, relay closed, ignition enabled.","ok")}
+else if(!ok&&S.relay){
+if(S.riding){chip("cBuz","Warning","warn");log("Wear signal or link lost while riding. Rider warned, engine power is not cut (fail-safe).","warn");setTimeout(function(){if(!S.waiting)chip("cBuz","Off","")},1800)}
+else{S.relay=false;log("Wear signal lost. Relay opened, ignition blocked.","bad")}}
+render()}
+["head","strap","linkok"].forEach(function(id){$(id).addEventListener("change",function(){
+var n={head:"Head sensor",strap:"Strap sensor",linkok:"Bluetooth link"}[id];
+log(n+": "+($(id).checked?"on":"off"));evaluate()})});
+$("speed").addEventListener("input",function(){$("spd").textContent=$("speed").value});
+$("start").addEventListener("click",function(){
+if(!S.relay){log("Start refused. The ignition is blocked until the head is detected, the strap is fastened and the link is up.","bad");return}
+S.riding=true;log("Ride started at "+$("speed").value+" km/h.","ok");render()});
+$("stop").addEventListener("click",function(){S.riding=false;if(!wear()||!$("linkok").checked){S.relay=false}log("Bike stopped.");render()});
+function steps(reset){["s1","s2","s3","s4"].forEach(function(id){var e=$(id);e.dataset.s="wait";e.querySelector(".tag").textContent="Waiting"});
+$("d1").textContent="Limit rises with speed";$("d2").textContent="Rotation 120 °/s or more and tilt 60° or more";$("d3").textContent="Riding motion has stopped";$("d4").textContent="Demo window is 10 s (real device: 15 to 30 s)";
+var v=$("verdict");v.dataset.s="";v.textContent="No event yet"}
+function mark(id,st,txt,det){var e=$(id);e.dataset.s=st;e.querySelector(".tag").textContent=txt;if(det)$("d"+id.slice(1)).textContent=det}
+function end(txt,st){var v=$("verdict");v.dataset.s=st;v.textContent=txt;S.busy=false;S.waiting=false;chip("cBuz","Off","");render()}
+function run(k){
+if(S.busy)return;var c=SC[k];S.busy=true;steps();render();
+var strapAt=$("strap").checked,headAt=$("head").checked;
+var lim=+(4+$("speed").value/40).toFixed(1);
+log("Event: "+c.n+" (peak "+c.g+" g).","warn");
+mark("s1","active","Checking");
+setTimeout(function(){
+if(c.g<=lim){mark("s1","fail","Failed","Peak "+c.g+" g is not above the limit of "+lim+" g");log("No alert. Impact is below the adaptive limit ("+lim+" g at this speed).","ok");end("No alert sent","ok");return}
+mark("s1","pass","Passed","Peak "+c.g+" g is above the limit of "+lim+" g");mark("s2","active","Checking");
+setTimeout(function(){
+if(c.rot<120||c.tilt<60){mark("s2","fail","Failed","Rotation "+c.rot+" °/s, tilt "+c.tilt+"°: not a fall");log("No alert. Gyroscope shows no fall posture.","ok");end("No alert sent","ok");return}
+mark("s2","pass","Passed","Rotation "+c.rot+" °/s, tilt "+c.tilt+"°");mark("s3","active","Checking");
+setTimeout(function(){
+if(!c.still){mark("s3","fail","Failed","Rider is still moving");log("No alert. Riding motion continues after the impact.","ok");end("No alert sent","ok");return}
+mark("s3","pass","Passed","Motion has stopped");S.riding=false;render();
+mark("s4","active","Waiting");S.waiting=true;chip("cBuz","Buzzing","warn");render();
+var left=10;log("Buzzer and vibration on. Rider has 10 s to press the response button.","warn");
+$("verdict").textContent="Waiting for rider response: "+left+" s";
+S.timer=setInterval(function(){left--;
+if(left>0){$("verdict").textContent="Waiting for rider response: "+left+" s";return}
+clearInterval(S.timer);mark("s4","pass","No response","Window expired with no response");
+var sev=strapAt?"STANDARD":"HIGH (helmet strap was open at impact)";
+$("phone").innerHTML='<div class="msg"><b>Crash alert</b><br>Rider may be injured and not responding.<br>Severity: '+sev+'.<br>Location: 18.5204 N, 73.8567 E<br>https://maps.google.com/?q=18.5204,73.8567</div>';
+log("No response. Alert sent by SMS with GPS location. Severity "+sev+".","bad");end("Crash confirmed: alert sent","bad")},1000)
+},900)},900)},900)}
+$("resp").addEventListener("click",function(){if(!S.waiting)return;clearInterval(S.timer);mark("s4","fail","Responded","Rider pressed the response button");log("Rider responded in time. Alert cancelled as a false alarm.","ok");end("Cancelled: rider responded","ok")});
+Array.prototype.forEach.call(document.querySelectorAll("[data-sc]"),function(b){b.addEventListener("click",function(){run(b.dataset.sc)})});
+$("reset").addEventListener("click",function(){clearInterval(S.timer);S.relay=false;S.riding=false;S.busy=false;S.waiting=false;$("head").checked=false;$("strap").checked=false;$("linkok").checked=true;$("speed").value=40;$("spd").textContent="40";steps();$("phone").textContent="No message received.";$("log").innerHTML="";S.t0=Date.now();chip("cBuz","Off","");log("Simulator reset.");render()});
+log("Simulator ready. Switch on the head and strap sensors to unlock the ignition.");render();
+})();
+</script>
+</body>
+</html>
